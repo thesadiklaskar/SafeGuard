@@ -8,5 +8,9 @@ class MainActivity : ReactActivity() {
     override fun getMainComponentName(): String = "SafeGuardDNS"
 
     override fun createReactActivityDelegate(): ReactActivityDelegate =
-        DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+        DefaultReactActivityDelegate(
+            this,
+            mainComponentName,
+            BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
+        )
 }
