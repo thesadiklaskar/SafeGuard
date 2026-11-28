@@ -9,11 +9,11 @@ SafeGuard adds a simple DNS-level safety layer to your phone. Install it, tap **
 <table>
   <tr>
     <td width="50%"><img src="https://ik.imagekit.io/xvqovhmcyr/SafeGuard/WhatsApp%20Image%202026-11-28%20at%2011.47.54%20AM.jpeg" alt="SafeGuard app screenshot 1" width="100%"></td>
-    <td width="50%"><img src="https://ik.imagekit.io/xvqovhmcyr/SafeGuard/WhatsApp%20Image%202026-11-28%20at%2011.47.54%20AM%20%281%29.jpeg" alt="SafeGuard app screenshot 2" width="100%"></td>
+    <td width="50%"><img src="https://ik.imagekit.io/xvqovhmcyr/SafeGuard/WhatsApp%20Image%202026-11-28%20at%2011.47.54%20AM%20(1).jpeg" alt="SafeGuard app screenshot 2" width="100%"></td>
   </tr>
   <tr>
     <td width="50%"><img src="https://ik.imagekit.io/xvqovhmcyr/SafeGuard/WhatsApp%20Image%202026-11-28%20at%2011.47.55%20AM.jpeg" alt="SafeGuard app screenshot 3" width="100%"></td>
-    <td width="50%"><img src="https://ik.imagekit.io/xvqovhmcyr/SafeGuard/WhatsApp%20Image%202026-11-28%20at%2011.47.55%20AM%20%281%29.jpeg" alt="SafeGuard app screenshot 4" width="100%"></td>
+    <td width="50%"><img src="https://ik.imagekit.io/xvqovhmcyr/SafeGuard/WhatsApp%20Image%202026-11-28%20at%2011.47.55%20AM%20(1).jpeg" alt="SafeGuard app screenshot 4" width="100%"></td>
   </tr>
 </table>
 
