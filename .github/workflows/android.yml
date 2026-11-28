@@ -7,9 +7,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  android-release:
-    runs-on: ubuntu-latest
+  android-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -59,50 +63,6 @@ jobs:
         working-directory: android
         run: gradle :app:assembleRelease -PsignReleaseApksForTesting=true --no-daemon --stacktrace
 
-      - name: Smoke test on Android 11 (API 30)
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          arch: x86_64
-          profile: pixel_2
-          script: |
-            adb logcat -c
-            adb install android/app/build/outputs/apk/release/app-x86_64-release.apk
-            adb shell am start -W -n com.safeguarddns/com.safeguarddns.MainActivity
-            sleep 10
-            if ! adb shell pidof com.safeguarddns >/dev/null; then
-              echo "SafeGuard DNS process exited after launch on API 30." >&2
-              adb logcat -d -s AndroidRuntime:E
-              exit 1
-            fi
-            if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
-              echo "Fatal Android exception detected on API 30." >&2
-              adb logcat -d -s AndroidRuntime:E
-              exit 1
-            fi
-
-      - name: Smoke test on Android 15 (API 35)
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          profile: pixel_2
-          script: |
-            adb logcat -c
-            adb install android/app/build/outputs/apk/release/app-x86_64-release.apk
-            adb shell am start -W -n com.safeguarddns/com.safeguarddns.MainActivity
-            sleep 10
-            if ! adb shell pidof com.safeguarddns >/dev/null; then
-              echo "SafeGuard DNS process exited after launch on API 35." >&2
-              adb logcat -d -s AndroidRuntime:E
-              exit 1
-            fi
-            if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
-              echo "Fatal Android exception detected on API 35." >&2
-              adb logcat -d -s AndroidRuntime:E
-              exit 1
-            fi
-
       - name: Build Android App Bundle
         working-directory: android
         run: gradle :app:bundleRelease --no-daemon --stacktrace
@@ -112,10 +72,12 @@ jobs:
         shell: bash
         run: |
           echo "ABI-specific APK sizes:"
-          find app/build/outputs/apk/release -maxdepth 1 -type f -name "*.apk" -exec du -h {} \;
+          find app/build/outputs/apk/release -maxdepth 1 -type f -name "*.apk" -exec du -h {} \\;
           echo "Android App Bundle size:"
           du -h app/build/outputs/bundle/release/app-release.aab
 
+      # Publish the build outputs before emulator smoke tests, so the APK is
+      # available even when a hosted emulator runner has an infrastructure issue.
       - name: Upload ABI-specific release APKs
         uses: actions/upload-artifact@v7
         with:
@@ -131,3 +93,65 @@ jobs:
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
+
+  android-emulator-smoke:
+    needs: android-build
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download ABI-specific release APKs
+        uses: actions/download-artifact@v7
+        with:
+          name: safeguard-v0.0.2-release-apks
+          path: artifacts
+
+      - name: Smoke test on Android 11 (API 30)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 300
+          disable-animations: true
+          script: |
+            adb logcat -c
+            adb install -r artifacts/app-x86_64-release.apk
+            adb shell am start -W -n com.safeguarddns/com.safeguarddns.MainActivity
+            sleep 10
+            if ! adb shell pidof com.safeguarddns >/dev/null; then
+              echo "SafeGuard process exited after launch on API 30." >&2
+              adb logcat -d -s AndroidRuntime:E
+              exit 1
+            fi
+            if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
+              echo "Fatal Android exception detected on API 30." >&2
+              adb logcat -d -s AndroidRuntime:E
+              exit 1
+            fi
+
+      - name: Smoke test on Android 15 (API 35)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 300
+          disable-animations: true
+          script: |
+            adb logcat -c
+            adb install -r artifacts/app-x86_64-release.apk
+            adb shell am start -W -n com.safeguarddns/com.safeguarddns.MainActivity
+            sleep 10
+            if ! adb shell pidof com.safeguarddns >/dev/null; then
+              echo "SafeGuard process exited after launch on API 35." >&2
+              adb logcat -d -s AndroidRuntime:E
+              exit 1
+            fi
+            if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
+              echo "Fatal Android exception detected on API 35." >&2
+              adb logcat -d -s AndroidRuntime:E
+              exit 1
+            fi
