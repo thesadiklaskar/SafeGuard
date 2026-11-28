@@ -147,8 +147,8 @@ function SafeGuardApp() {
       ) : (
         <>
           <View style={styles.topBar}>
-            <View style={styles.brandMark}><Text style={{color: '#FFFFFF', fontSize: 16, fontWeight: '900'}}>S</Text></View>
-            <View style={{flex: 1}}>
+            <View style={styles.brandMark}><Text style={styles.brandMarkText}>S</Text></View>
+            <View style={styles.flexFill}>
               <Text style={styles.topTitle}>SafeGuard DNS</Text>
               <Text style={styles.topSubtitle}>PRIVATE FAMILY PROTECTION</Text>
             </View>
@@ -163,7 +163,7 @@ function SafeGuardApp() {
               <ScrollView contentContainerStyle={styles.homeContent} showsVerticalScrollIndicator={false}>
                 <View style={[styles.statusCard, active ? styles.statusCardActive : styles.statusCardInactive]}>
                   <View style={[styles.bigShield, active ? styles.bigShieldActive : styles.bigShieldInactive]}>
-                    <Text style={{fontSize: 31}}>{active ? '✓' : '!'}</Text>
+                    <Text style={styles.bigShieldText}>{active ? '✓' : '!'}</Text>
                   </View>
                   <Text style={styles.statusCardEyebrow}>{active ? 'YOUR DEVICE IS PROTECTED' : 'PROTECTION IS PAUSED'}</Text>
                   <Text style={styles.statusCardTitle}>{active ? 'Protection is on' : 'Stay one tap safer'}</Text>
@@ -223,7 +223,7 @@ function SafeGuardApp() {
                 </View>
 
                 {verify ? (
-                  <View style={[styles.resultCard, {borderColor: verify.ok ? '#BCE8D4' : '#F1D9A5'}]}>
+                  <View style={[styles.resultCard, verify.ok ? styles.resultCardSuccess : styles.resultCardWarning]}>
                     <Text style={[styles.resultTitle, {color: verify.ok ? colors.green : colors.amber}]}>{verify.ok ? 'Verification passed' : 'Verification needs attention'}</Text>
                     <Text style={styles.resultText}>{verify.message}</Text>
                   </View>
@@ -260,7 +260,7 @@ function SafeGuardApp() {
             <GuideStep number="1" title="Choose SafeGuard DNS" body="Open the VPN list and tap the settings gear beside SafeGuard DNS." />
             <GuideStep number="2" title="Enable Always-on VPN" body="Turn on Always-on VPN so Android can reconnect after restart." />
             <GuideStep number="3" title="Keep lockdown off in DNS-only mode" body="Block connections without VPN can stop normal browsing because this app intentionally does not route all internet traffic through the tunnel." warning />
-            <ActionButton title="Got it" onPress={() => setGuideVisible(false)} style={{marginTop: 12}} />
+            <ActionButton title="Got it" onPress={() => setGuideVisible(false)} style={styles.guideButton} />
           </View>
         </View>
       </Modal>
@@ -271,8 +271,8 @@ function SafeGuardApp() {
 function FeatureLine({icon, title, body}: {icon: string; title: string; body: string}) {
   return (
     <View style={styles.featureLine}>
-      <View style={styles.featureIcon}><Text style={{fontSize: 18}}>{icon}</Text></View>
-      <View style={{flex: 1}}>
+      <View style={styles.featureIcon}><Text style={styles.featureIconText}>{icon}</Text></View>
+      <View style={styles.flexFill}>
         <Text style={styles.featureTitle}>{title}</Text>
         <Text style={styles.featureBody}>{body}</Text>
       </View>
@@ -283,8 +283,8 @@ function FeatureLine({icon, title, body}: {icon: string; title: string; body: st
 function ToolRow({icon, title, description, onPress}: {icon: string; title: string; description: string; onPress: () => void}) {
   return (
     <TouchableOpacity activeOpacity={0.8} style={styles.toolRow} onPress={onPress}>
-      <View style={styles.toolIcon}><Text style={{fontSize: 19}}>{icon}</Text></View>
-      <View style={{flex: 1}}>
+      <View style={styles.toolIcon}><Text style={styles.toolIconText}>{icon}</Text></View>
+      <View style={styles.flexFill}>
         <Text style={styles.toolTitle}>{title}</Text>
         <Text style={styles.toolDescription}>{description}</Text>
       </View>
@@ -296,8 +296,8 @@ function ToolRow({icon, title, description, onPress}: {icon: string; title: stri
 function GuideStep({number, title, body, warning}: {number: string; title: string; body: string; warning?: boolean}) {
   return (
     <View style={styles.guideStep}>
-      <View style={[styles.stepNumber, warning && {backgroundColor: colors.amberSoft}]}><Text style={[styles.stepNumberText, warning && {color: colors.amber}]}>{number}</Text></View>
-      <View style={{flex: 1}}>
+      <View style={[styles.stepNumber, warning && styles.stepNumberWarning]}><Text style={[styles.stepNumberText, warning && styles.stepNumberTextWarning]}>{number}</Text></View>
+      <View style={styles.flexFill}>
         <Text style={styles.stepTitle}>{title}</Text>
         <Text style={styles.stepBody}>{body}</Text>
       </View>
@@ -341,6 +341,16 @@ const styles = StyleSheet.create({
   smallDisclaimer: {fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: 15, lineHeight: 15},
   topBar: {paddingHorizontal: 20, paddingTop: 10, paddingBottom: 13, flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: colors.background},
   brandMark: {width: 38, height: 38, borderRadius: 13, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center'},
+  brandMarkText: {color: '#FFFFFF', fontSize: 16, fontWeight: '900'},
+  flexFill: {flex: 1},
+  bigShieldText: {fontSize: 31},
+  featureIconText: {fontSize: 18},
+  toolIconText: {fontSize: 19},
+  resultCardSuccess: {borderColor: '#BCE8D4'},
+  resultCardWarning: {borderColor: '#F1D9A5'},
+  guideButton: {marginTop: 12},
+  stepNumberWarning: {backgroundColor: colors.amberSoft},
+  stepNumberTextWarning: {color: colors.amber},
   topTitle: {fontSize: 17, color: colors.text, fontWeight: '900', letterSpacing: -0.3},
   topSubtitle: {fontSize: 8, color: colors.muted, fontWeight: '800', letterSpacing: 1.1, marginTop: 2},
   statusPill: {borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 11, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 6},

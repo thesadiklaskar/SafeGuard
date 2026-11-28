@@ -8,6 +8,7 @@ import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.util.Log
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
@@ -51,8 +52,23 @@ class DnsVpnService : VpnService() {
             stopSelf()
             return START_NOT_STICKY
         }
-        promoteToForeground()
-        startTunnel()
+        // Android 14+ only allows systemExempted for an active VPN. Establish
+        // the TUN interface first, then promote this already-active VPN service.
+        if (tunnelRunning) return START_STICKY
+        if (!startTunnel()) {
+            stopTunnel()
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        try {
+            promoteToForeground()
+        } catch (error: RuntimeException) {
+            Log.e(TAG, "Could not promote the active VPN to foreground.", error)
+            stopTunnel()
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        startPacketReader()
         return START_STICKY
     }
 
@@ -111,10 +127,10 @@ class DnsVpnService : VpnService() {
     }
 
     @Synchronized
-    private fun startTunnel() {
-        if (tunnel != null) return
+    private fun startTunnel(): Boolean {
+        if (tunnel != null) return true
         stopping.set(false)
-        try {
+        return try {
             val descriptor = Builder()
                 .setSession("SafeGuard DNS")
                 .setMtu(1500)
@@ -124,21 +140,25 @@ class DnsVpnService : VpnService() {
                 .establish()
 
             if (descriptor == null) {
-                stopSelf()
-                return
+                false
+            } else {
+                tunnel = descriptor
+                packetReader = FileInputStream(descriptor.fileDescriptor)
+                packetWriter = FileOutputStream(descriptor.fileDescriptor)
+                true
             }
-            tunnel = descriptor
-            packetReader = FileInputStream(descriptor.fileDescriptor)
-            packetWriter = FileOutputStream(descriptor.fileDescriptor)
-            tunnelRunning = true
-            instance = this
-            Thread({ readPackets() }, "safeguard-tun-reader").start()
-        } catch (_: Exception) {
-            tunnelRunning = false
-            tunnel?.close()
-            tunnel = null
-            stopSelf()
+        } catch (error: Exception) {
+            Log.e(TAG, "Could not establish the local DNS tunnel.", error)
+            false
         }
+    }
+
+    @Synchronized
+    private fun startPacketReader() {
+        if (tunnel == null || tunnelRunning) return
+        tunnelRunning = true
+        instance = this
+        Thread({ readPackets() }, "safeguard-tun-reader").start()
     }
 
     private fun readPackets() {
@@ -543,6 +563,7 @@ class DnsVpnService : VpnService() {
     companion object {
         const val ACTION_START = "com.safeguarddns.action.START"
         const val ACTION_STOP = "com.safeguarddns.action.STOP"
+        private const val TAG = "SafeGuardDns"
         private const val CHANNEL_ID = "safeguard_dns"
         private const val NOTIFICATION_ID = 3401
         private const val DNS_GATEWAY = "10.0.0.1"

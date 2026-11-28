@@ -4,7 +4,7 @@ Android 11+ DNS filtering app built with React Native and a Kotlin `VpnService`.
 
 ## Current app version
 
-The initial test release is **0.0.1** (Android `versionCode = 1`). Each later published build must increment both values together: 0.0.2 / versionCode 2, then 0.0.3 / versionCode 3, and so on.
+The initial test release is **0.0.1** (Android `versionCode = 1`). Each subsequent successful build must increment both values together: 0.0.2 / versionCode 2, then 0.0.3 / versionCode 3, and so on.
 
 ## Android release builds
 

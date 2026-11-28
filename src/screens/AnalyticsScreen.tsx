@@ -102,7 +102,7 @@ export function AnalyticsScreen() {
           <Text style={styles.heading}>Protection analytics</Text>
           <Text style={styles.subheading}>Private counts stored on this device</Text>
         </View>
-        <View style={styles.lockIcon}><Text style={{fontSize: 20}}>🔒</Text></View>
+        <View style={styles.lockIcon}><Text style={styles.lockIconText}>🔒</Text></View>
       </View>
 
       <View style={styles.rangeRow}>
@@ -158,7 +158,7 @@ export function AnalyticsScreen() {
       {categoryInfo.map(item => (
         <View key={item.key} style={styles.categoryCard}>
           <View style={[styles.categoryIcon, {backgroundColor: `${item.color}18`}]}>
-            <Text style={{fontSize: 20}}>{item.icon}</Text>
+            <Text style={styles.categoryIconText}>{item.icon}</Text>
           </View>
           <View style={styles.categoryText}>
             <Text style={styles.categoryTitle}>{item.title}</Text>
@@ -181,6 +181,8 @@ const styles = StyleSheet.create({
   heading: {fontSize: 25, fontWeight: '800', color: colors.text, letterSpacing: -0.6},
   subheading: {fontSize: 13, color: colors.muted, marginTop: 4},
   lockIcon: {width: 46, height: 46, borderRadius: 16, backgroundColor: '#EAF1FF', alignItems: 'center', justifyContent: 'center'},
+  lockIconText: {fontSize: 20},
+  categoryIconText: {fontSize: 20},
   rangeRow: {flexDirection: 'row', backgroundColor: '#EAEFF6', borderRadius: 14, padding: 4, justifyContent: 'space-between'},
   rangeTab: {flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 11},
   rangeTabActive: {backgroundColor: '#FFFFFF', ...shadow},
