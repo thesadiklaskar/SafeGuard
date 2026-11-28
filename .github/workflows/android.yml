@@ -72,7 +72,7 @@ jobs:
         shell: bash
         run: |
           echo "ABI-specific APK sizes:"
-          find app/build/outputs/apk/release -maxdepth 1 -type f -name "*.apk" -exec du -h {} \\;
+          du -h app/build/outputs/apk/release/*.apk
           echo "Android App Bundle size:"
           du -h app/build/outputs/bundle/release/app-release.aab
 
