@@ -2,30 +2,35 @@ name: Android CI
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 jobs:
-  android-debug:
+  android-release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
+
       - name: TypeScript check
         run: npm run typecheck
+
       - name: Install Android SDK 35
         shell: bash
         run: |
@@ -37,17 +42,41 @@ jobs:
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.10.2"
-      - name: Assemble debug APK
+
+      - name: Assemble ABI-specific release APKs
         working-directory: android
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
-      - name: Upload debug APK
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Build Android App Bundle
+        working-directory: android
+        run: gradle :app:bundleRelease --no-daemon --stacktrace
+
+      - name: Report release package sizes
+        working-directory: android
+        shell: bash
+        run: |
+          echo "ABI-specific APK sizes:"
+          find app/build/outputs/apk/release -maxdepth 1 -type f -name "*.apk" -exec du -h {} \;
+          echo "Android App Bundle size:"
+          du -h app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload ABI-specific release APKs
         uses: actions/upload-artifact@v4
         with:
-          name: safeguard-dns-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: safeguard-dns-release-apks
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Play Store Android App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: safeguard-dns-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
