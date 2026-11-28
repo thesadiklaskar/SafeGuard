@@ -77,8 +77,8 @@ class BlockedEventsDbHelper private constructor(context: Context) :
     }
 
     private fun categorize(domain: String): String {
-        val adult = listOf("porn", "xxx", "hentai", "adult", "nude", "sex", "xvideo", "xnxx", "camgirl")
-        val gambling = listOf("casino", "gambling", "betting", "sportsbook", "poker", "1xbet", "sbobet", "parimatch", "draftkings")
+        val adult = listOf("porn", "pornhub", "xvideos", "xxx", "hentai", "adult", "nude", "sex", "xnxx", "onlyfans", "redtube", "youporn", "camgirl")
+        val gambling = listOf("casino", "gambling", "betting", "bet365", "sportsbook", "poker", "1xbet", "sbobet", "parimatch", "draftkings", "fanduel")
         val restricted = listOf("ads", "adservice", "tracker", "tracking", "analytics", "doubleclick", "googlesyndication", "youtube", "googlevideo", "ytimg")
         return when {
             adult.any { domain.containsToken(it) } -> "adult"
