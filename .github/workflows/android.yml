@@ -31,6 +31,9 @@ jobs:
       - name: TypeScript check
         run: npm run typecheck
 
+      - name: JavaScript lint
+        run: npm run lint
+
       - name: Install Android SDK 35
         shell: bash
         run: |
@@ -48,9 +51,57 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
+      - name: Android lint (release)
+        working-directory: android
+        run: gradle :app:lintRelease --no-daemon --stacktrace
+
       - name: Assemble ABI-specific release APKs (test-signed)
         working-directory: android
         run: gradle :app:assembleRelease -PsignReleaseApksForTesting=true --no-daemon --stacktrace
+
+      - name: Smoke test on Android 11 (API 30)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb logcat -c
+            adb install android/app/build/outputs/apk/release/app-x86_64-release.apk
+            adb shell am start -W -n com.safeguarddns/com.safeguarddns.MainActivity
+            sleep 10
+            if ! adb shell pidof com.safeguarddns >/dev/null; then
+              echo "SafeGuard DNS process exited after launch on API 30." >&2
+              adb logcat -d -s AndroidRuntime:E
+              exit 1
+            fi
+            if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
+              echo "Fatal Android exception detected on API 30." >&2
+              adb logcat -d -s AndroidRuntime:E
+              exit 1
+            fi
+
+      - name: Smoke test on Android 15 (API 35)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb logcat -c
+            adb install android/app/build/outputs/apk/release/app-x86_64-release.apk
+            adb shell am start -W -n com.safeguarddns/com.safeguarddns.MainActivity
+            sleep 10
+            if ! adb shell pidof com.safeguarddns >/dev/null; then
+              echo "SafeGuard DNS process exited after launch on API 35." >&2
+              adb logcat -d -s AndroidRuntime:E
+              exit 1
+            fi
+            if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
+              echo "Fatal Android exception detected on API 35." >&2
+              adb logcat -d -s AndroidRuntime:E
+              exit 1
+            fi
 
       - name: Build Android App Bundle
         working-directory: android
@@ -68,7 +119,7 @@ jobs:
       - name: Upload ABI-specific release APKs
         uses: actions/upload-artifact@v4
         with:
-          name: safeguard-dns-release-apks
+          name: safeguard-dns-v0.0.1-release-apks
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -76,7 +127,7 @@ jobs:
       - name: Upload Play Store Android App Bundle
         uses: actions/upload-artifact@v4
         with:
-          name: safeguard-dns-release-aab
+          name: safeguard-dns-v0.0.1-release-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14

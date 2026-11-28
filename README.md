@@ -2,6 +2,10 @@
 
 Android 11+ DNS filtering app built with React Native and a Kotlin `VpnService`.
 
+## Current app version
+
+The initial test release is **0.0.1** (Android `versionCode = 1`). Each later published build must increment both values together: 0.0.2 / versionCode 2, then 0.0.3 / versionCode 3, and so on.
+
 ## Android release builds
 
 The release build enables R8 code shrinking and Android resource shrinking. All four configured ABIs remain supported, while sideloadable APKs are emitted separately for:
@@ -24,7 +28,9 @@ From the repository root:
 ```bash
 npm install
 npm run typecheck
+npm run lint
 cd android
+gradle :app:lintRelease
 gradle :app:assembleRelease -PsignReleaseApksForTesting=true
 gradle :app:bundleRelease
 ```
