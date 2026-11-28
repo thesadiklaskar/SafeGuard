@@ -118,7 +118,7 @@ function SafeGuardApp() {
     return (
       <View style={styles.loadingScreen}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Preparing SafeGuard DNS</Text>
+        <Text style={styles.loadingText}>Preparing SafeGuard</Text>
       </View>
     );
   }
@@ -131,7 +131,7 @@ function SafeGuardApp() {
           <View style={styles.welcomeMark}>
             <Text style={styles.welcomeShield}>✓</Text>
           </View>
-          <Text style={styles.brand}>SafeGuard DNS</Text>
+          <Text style={styles.brand}>SafeGuard</Text>
           <Text style={styles.welcomeTitle}>A safer place to browse.</Text>
           <Text style={styles.welcomeBody}>
             1-Tap protection against adult and gambling domains with DNS-only filtering. Regular web traffic is not intentionally routed into the tunnel.
@@ -149,7 +149,7 @@ function SafeGuardApp() {
           <View style={styles.topBar}>
             <View style={styles.brandMark}><Text style={styles.brandMarkText}>S</Text></View>
             <View style={styles.flexFill}>
-              <Text style={styles.topTitle}>SafeGuard DNS</Text>
+              <Text style={styles.topTitle}>SafeGuard</Text>
               <Text style={styles.topSubtitle}>PRIVATE FAMILY PROTECTION</Text>
             </View>
             <View style={styles.statusPill}>
@@ -257,7 +257,7 @@ function SafeGuardApp() {
               <TouchableOpacity onPress={() => setGuideVisible(false)}><Text style={styles.closeText}>✕</Text></TouchableOpacity>
             </View>
             <Text style={styles.guideIntro}>Use Always-on to let Android restart the DNS service. Settings labels can vary by device.</Text>
-            <GuideStep number="1" title="Choose SafeGuard DNS" body="Open the VPN list and tap the settings gear beside SafeGuard DNS." />
+            <GuideStep number="1" title="Choose SafeGuard" body="Open the VPN list and tap the settings gear beside SafeGuard." />
             <GuideStep number="2" title="Enable Always-on VPN" body="Turn on Always-on VPN so Android can reconnect after restart." />
             <GuideStep number="3" title="Keep lockdown off in DNS-only mode" body="Block connections without VPN can stop normal browsing because this app intentionally does not route all internet traffic through the tunnel." warning />
             <ActionButton title="Got it" onPress={() => setGuideVisible(false)} style={styles.guideButton} />

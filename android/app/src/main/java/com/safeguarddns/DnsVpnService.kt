@@ -103,7 +103,7 @@ class DnsVpnService : VpnService() {
                 "DNS protection",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Shows when SafeGuard DNS filtering is active."
+                description = "Shows when SafeGuard filtering is active."
                 setShowBadge(false)
             }
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -119,7 +119,7 @@ class DnsVpnService : VpnService() {
         }
         return builder
             .setSmallIcon(android.R.drawable.ic_lock_lock)
-            .setContentTitle("SafeGuard DNS is active")
+            .setContentTitle("SafeGuard is active")
             .setContentText("Filtering Android system DNS with Control D Family")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -132,7 +132,7 @@ class DnsVpnService : VpnService() {
         stopping.set(false)
         return try {
             val descriptor = Builder()
-                .setSession("SafeGuard DNS")
+                .setSession("SafeGuard")
                 .setMtu(1500)
                 .addAddress(TUN_ADDRESS, 32)
                 .addDnsServer(DNS_GATEWAY)

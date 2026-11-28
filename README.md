@@ -1,10 +1,10 @@
-# SafeGuard DNS
+# SafeGuard
 
 Android 11+ DNS filtering app built with React Native and a Kotlin `VpnService`.
 
 ## Current app version
 
-The initial test release is **0.0.1** (Android `versionCode = 1`). Each subsequent successful build must increment both values together: 0.0.2 / versionCode 2, then 0.0.3 / versionCode 3, and so on.
+The current test build is **0.0.2** (Android `versionCode = 2`). Each subsequent build increments both values together: 0.0.3 / versionCode 3, then 0.0.4 / versionCode 4, and so on.
 
 ## Android release builds
 
@@ -19,7 +19,7 @@ Install the APK matching the device CPU architecture. CI signs these split APKs 
 
 The CI workflow also builds an Android App Bundle (`.aab`) for Google Play, which can deliver device-specific native libraries without publishing a single universal APK. Configure a private upload/release keystore before uploading a production AAB to Google Play.
 
-The app launcher uses the SafeGuard DNS shield artwork as an adaptive Android icon.
+The app launcher uses the SafeGuard shield artwork as an adaptive Android icon.
 
 ## Build locally
 
