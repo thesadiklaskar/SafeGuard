@@ -11,7 +11,9 @@ The release build enables R8 code shrinking and Android resource shrinking. All 
 - `x86`
 - `x86_64`
 
-Install the APK matching the device CPU architecture. The CI workflow also builds an Android App Bundle (`.aab`) for Google Play, which can deliver device-specific native libraries without publishing a single universal APK.
+Install the APK matching the device CPU architecture. CI signs these split APKs with an ephemeral debug key solely to make them installable for testing. They are **not production-signed** and must not be used for public distribution or app updates.
+
+The CI workflow also builds an Android App Bundle (`.aab`) for Google Play, which can deliver device-specific native libraries without publishing a single universal APK. Configure a private upload/release keystore before uploading a production AAB to Google Play.
 
 The app launcher uses the SafeGuard DNS shield artwork as an adaptive Android icon.
 
@@ -23,7 +25,7 @@ From the repository root:
 npm install
 npm run typecheck
 cd android
-gradle :app:assembleRelease
+gradle :app:assembleRelease -PsignReleaseApksForTesting=true
 gradle :app:bundleRelease
 ```
 

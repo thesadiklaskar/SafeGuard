@@ -37,6 +37,12 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+
+            // CI can sign split APKs with the ephemeral debug key so they can
+            // be installed for testing. Never use this key for distribution.
+            if (project.findProperty("signReleaseApksForTesting") == "true") {
+                signingConfig signingConfigs.debug
+            }
         }
     }
 

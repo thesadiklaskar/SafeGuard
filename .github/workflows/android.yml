@@ -48,9 +48,9 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
-      - name: Assemble ABI-specific release APKs
+      - name: Assemble ABI-specific release APKs (test-signed)
         working-directory: android
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        run: gradle :app:assembleRelease -PsignReleaseApksForTesting=true --no-daemon --stacktrace
 
       - name: Build Android App Bundle
         working-directory: android
